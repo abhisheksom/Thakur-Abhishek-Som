@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Thakur Abhishek Som</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f2027;
+    color: white;
+    overflow-x: hidden;
+}
+
+/* PARTICLES */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* SIGNUP */
+#signupPage {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, #000428, #004e92);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.signup-box {
+    background: rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+.signup-box input {
+    width: 250px;
+    padding: 10px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+}
+
+/* MAIN SITE */
+#mainSite {
+    display: none;
+    text-align: center;
+}
+
+/* HEADER */
+header {
+    padding: 40px;
+}
+
+header img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 4px solid orange;
+    box-shadow: 0 0 20px orange;
+}
+
+h1 {
+    margin-top: 10px;
+}
+
+#typing {
+    color: #ffcc70;
+}
+
+/* BUTTON */
+.btn {
+    padding: 12px 20px;
+    border-radius: 30px;
+    background: linear-gradient(45deg,#f58529,#dd2a7b,#8134af);
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+/* SECTIONS */
+section {
+    padding: 30px;
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: rgba(255,255,255,0.08);
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 15px;
+    text-align: left;
+}
+
+.card h2 {
+    color: #ffcc70;
+}
+
+/* CHAT */
+#chatBox {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 280px;
+    background: rgba(0,0,0,0.85);
+    border-radius: 10px;
+    display: none;
+}
+
+#chatHeader {
+    background: orange;
+    padding: 10px;
+    cursor: pointer;
+}
+
+#chatBody {
+    height: 180px;
+    overflow-y: auto;
+    padding: 10px;
+    font-size: 13px;
+}
+
+#chatInput {
+    width: 100%;
+    padding: 10px;
+    border: none;
+}
+
+/* CHAT BUTTON */
+#openChat {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: orange;
+    padding: 12px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- SIGNUP -->
+<div id="signupPage">
+    <div class="signup-box">
+        <h2>Welcome 👋</h2>
+        <input id="name" placeholder="Your Name">
+        <input id="insta" placeholder="Instagram ID">
+        <button onclick="signup()">Enter</button>
+    </div>
+</div>
+
+<!-- MAIN SITE -->
+<div id="mainSite">
+
+<header>
+    <img src="https://i.postimg.cc/BZDSvNzD/profile.jpg">
+    <h1>Thakur Abhishek Som</h1>
+    <p id="typing"></p>
+
+    <a class="btn" href="https://instagram.com/the_abhishekk_7337" target="_blank">
+        📸 Instagram
+    </a>
+
+    <p id="welcomeUser"></p>
+</header>
+
+<section>
+
+<div class="card">
+<h2>👨‍💻 About Me</h2>
+<p>I am a passionate learner who loves technology, creativity, and building digital experiences.</p>
+</div>
+
+<div class="card">
+<h2>🏫 Schooling</h2>
+<ul>
+<li>Primary – Local School</li>
+<li>Secondary – High School</li>
+<li>Science, Maths, Computer Science</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>🏅 Achievement</h2>
+<p>I served as <b>Head Boy</b> in my school, which developed my leadership and confidence.</p>
+</div>
+
+<div class="card">
+<h2>🎯 Hobbies</h2>
+<p>Coding 💻 | Gaming 🎮 | Music 🎵 | Sports 🏏</p>
+</div>
+
+<div class="card">
+<h2>⚡ Skills</h2>
+<p>HTML, CSS, JavaScript | Leadership | Communication | Creativity</p>
+</div>
+
+</section>
+
+<!-- CHAT -->
+<div id="openChat" onclick="toggleChat()">💬</div>
+
+<div id="chatBox">
+<div id="chatHeader" onclick="toggleChat()">AI Assistant 🤖</div>
+<div id="chatBody"></div>
+<input id="chatInput" placeholder="Ask..." onkeydown="if(event.key==='Enter')sendMsg()">
+</div>
+
+</div>
+
+<script>
+
+/* SIGNUP */
+function signup() {
+    let name = document.getElementById("name").value;
+    let insta = document.getElementById("insta").value;
+
+    localStorage.setItem("name", name);
+    localStorage.setItem("insta", insta);
+
+    document.getElementById("signupPage").style.display = "none";
+    document.getElementById("mainSite").style.display = "block";
+
+    document.getElementById("welcomeUser").innerText =
+        "Welcome " + name + " (@" + insta + ")";
+}
+
+if(localStorage.getItem("name")) signup();
+
+/* TYPING */
+const text=["Web Developer","Tech Lover","Creator"];
+let i=0,j=0,del=false;
+
+function type(){
+let cur=text[i];
+document.getElementById("typing").innerText=cur.substring(0,j);
+
+if(!del && j<cur.length) j++;
+else if(del && j>0) j--;
+else if(!del && j===cur.length){del=true;setTimeout(type,1000);return;}
+else if(del && j===0){del=false;i=(i+1)%text.length;}
+
+setTimeout(type,del?50:100);
+}
+type();
+
+/* CHAT */
+function toggleChat(){
+let box=document.getElementById("chatBox");
+box.style.display=box.style.display==="block"?"none":"block";
+}
+
+function sendMsg(){
+let input=document.getElementById("chatInput");
+let msg=input.value;
+if(!msg) return;
+
+let chat=document.getElementById("chatBody");
+
+chat.innerHTML+="<p><b>You:</b> "+msg+"</p>";
+
+let reply="I am Abhishek's AI assistant 🤖";
+
+if(msg.includes("instagram")) reply="@the_abhishekk_7337";
+else if(msg.includes("hello")) reply="Hello 👋 Welcome!";
+else if(msg.includes("who")) reply="AI assistant of Abhishek Som";
+
+chat.innerHTML+="<p><b>AI:</b> "+reply+"</p>";
+
+input.value="";
+}
+
+/* PARTICLES */
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let p=[];
+
+for(let i=0;i<80;i++){
+p.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*3});
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+p.forEach(e=>{
+e.y+=1;
+if(e.y>canvas.height) e.y=0;
+
+ctx.beginPath();
+ctx.arc(e.x,e.y,e.r,0,Math.PI*2);
+ctx.fillStyle="white";
+ctx.fill();
+});
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+</script>
+<footer style="
+    margin-top: 40px;
+    padding: 30px 20px;
+    background: rgba(0,0,0,0.6);
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.2);
+">
+
+    <h2 style="margin-bottom: 10px; color: #ffcc70;">
+        Thakur Abhishek Som
+    </h2>
+
+    <p style="margin: 5px 0; color: #ccc;">
+        Web Developer | Tech Enthusiast | Creative Thinker
+    </p>
+
+    <p style="margin: 10px 0; font-size: 18px;">
+        Made with <span style="color: red;">❤️</span> by Abhishek
+    </p>
+
+    <p style="color: #aaa; font-size: 14px;">
+        © 2026 All Rights Reserved
+    </p>
+
+    <p style="margin-top: 10px;">
+        Follow me on 
+        <a href="https://instagram.com/the_abhishekk_7337" target="_blank" style="color:#ffccff; text-decoration:none;">
+            @the_abhishekk_7337
+        </a>
+    </p>
+
+</footer>
+
+</body>
+</html>
